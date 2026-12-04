@@ -1,0 +1,5 @@
+# Raspberry Pi 4 (Cortex-A72, no AES): mediapipe 1.x crashes with "Illegal instruction".
+# Use mediapipe 0.10.18 in a Python 3.12 venv (made with uv; see README).
+mediapipe==0.10.18
+pillow
+matplotlib

@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+
+# pi_recognizer: large or downloadable files
+pi_recognizer/data/
+pi_recognizer/models/hand_landmarker.task
+
+# mac_controller: build output and MPD runtime state
+mac_controller/build/
+mac_controller/.mpd/
+mac_controller/test_player
+mac_controller/gesture_server

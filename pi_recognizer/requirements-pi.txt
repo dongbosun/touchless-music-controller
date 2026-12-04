@@ -1,0 +1,7 @@
+# Needs 64-bit Raspberry Pi OS (mediapipe has aarch64 wheels, no 32-bit ARM wheels).
+# picamera2 comes from apt (sudo apt install -y python3-picamera2); create the venv
+# with --system-site-packages so it is visible.
+mediapipe>=0.10.14
+numpy
+pillow
+matplotlib

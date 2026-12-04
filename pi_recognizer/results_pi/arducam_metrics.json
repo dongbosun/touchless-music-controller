@@ -1,0 +1,13 @@
+{
+  "device": "aarch64",
+  "n_images": 120,
+  "hand_detect_rate": 1.0,
+  "acc_mlp_all": 0.8,
+  "acc_mlp_detected": 0.8,
+  "acc_rule_all": 0.7916666666666666,
+  "acc_mlp_by_tag": {
+    "1m": 0.8
+  },
+  "mediapipe_ms_median": 208.61223499969128,
+  "mlp_ms_median": 0.4618415000550158
+}
