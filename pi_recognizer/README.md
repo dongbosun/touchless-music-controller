@@ -1,5 +1,8 @@
 # Touchless Music Controller: gesture recognition (Raspberry Pi side)
 
+The top-level `README.md` explains the whole system, every file and how to run it. This file
+keeps the recognizer-specific notes.
+
 Camera frame -> **MediaPipe Hand Landmarker** (pretrained, frozen) -> 21 hand keypoints
 -> normalized 63-d feature -> **our own MLP classifier** (trained on HaGRID).
 
@@ -48,11 +51,16 @@ git clone <repo URL> && cd <repo>/pi_recognizer && bash setup_models.sh
 
 ## 3. On the Pi (64-bit Raspberry Pi OS)
 
+MediaPipe 1.x crashes on the Pi 4 ("Illegal instruction"), so we use mediapipe 0.10.18 in a
+Python 3.12 venv made with uv; the camera is read through the system Python (`cam_stream.py`).
+
 ```bash
 sudo apt install -y python3-picamera2
+curl -LsSf https://astral.sh/uv/install.sh | sh
 cd <repo>/pi_recognizer
-python3 -m venv --system-site-packages .venv && source .venv/bin/activate
-pip install -r requirements-pi.txt
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements-pi-lock.txt
+source .venv/bin/activate
 
 # one photo -> prediction
 python live_demo.py --image some_hand.jpg
@@ -71,8 +79,6 @@ python make_gallery.py --tag 1m                           # results/gallery_1m.p
 and `results/arducam_metrics.json` (detection rate, accuracy, accuracy per distance tag,
 median MediaPipe and MLP time per frame on the Pi).
 
-If `pip install mediapipe` fails on the Pi, take the photos on the Pi, copy
-`data/arducam_test/` to the Mac, and run `eval_testset.py` there.
 
 ## Sending gestures to the MacBook (final)
 
