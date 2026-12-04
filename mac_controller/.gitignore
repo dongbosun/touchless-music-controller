@@ -1,0 +1,5 @@
+build/
+test_player
+.DS_Store
+# MPD runtime files (database, generated config) are machine-specific
+.mpd/
