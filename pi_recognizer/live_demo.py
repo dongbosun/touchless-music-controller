@@ -7,6 +7,8 @@
 A gesture is reported only when the same class wins --stable frames in a
 row with confidence >= --min-conf, so single noisy frames do not trigger
 commands. The 'none' class never triggers. Prints FPS and per-frame latency.
+By default a closed hand seen by the finger-count rule is forced to 'none'
+(gesture_lib.hybrid_predict); --mlp-only turns that off.
 """
 import argparse
 import time
@@ -56,7 +58,8 @@ def run_stream(a):
                 label, conf = "none", 1.0
                 raw = "no hand"
             else:
-                (label,), (conf,) = mlp.predict(gl.normalize(pts))
+                f = gl.normalize(pts)
+                (label,), (conf,) = mlp.predict(f) if a.mlp_only else gl.hybrid_predict(mlp, f)
                 raw = f"hand -> {label} {conf:.2f}"
             lat.append((time.perf_counter() - t0) * 1000)
             hist.append(label if conf >= a.min_conf else "none")
@@ -87,6 +90,8 @@ if __name__ == "__main__":
     ap.add_argument("--image")
     ap.add_argument("--mac", help="MacBook IP; if set, confirmed gestures are sent to gesture_server")
     ap.add_argument("--port", type=int, default=5005)
+    ap.add_argument("--mlp-only", action="store_true",
+                    help="use the MLP alone (no closed-hand -> none rule)")
     ap.add_argument("--stable", type=int, default=3, help="frames in a row to confirm")
     ap.add_argument("--min-conf", type=float, default=0.7)
     ap.add_argument("--width", type=int, default=640)

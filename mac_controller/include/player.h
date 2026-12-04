@@ -25,5 +25,5 @@ private:
     mpd_connection* conn_ = nullptr;
     std::string host_;
     unsigned port_;
-    static constexpr int kVolumeStep = 5;
+    static constexpr int kVolumeStep = 15;  // 5 was hard to hear
 };

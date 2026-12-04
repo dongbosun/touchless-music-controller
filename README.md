@@ -23,11 +23,11 @@ As long as both sides keep this format, each of us can change our own folder fre
 
 | Finger count (Pi classifier) | Action sent | What MPD does |
 |---|---|---|
-| one | `VolumeUp` | volume +5 |
-| two | `VolumeDown` | volume -5 |
+| one | `VolumeUp` | volume +15 |
+| two | `VolumeDown` | volume -15 |
 | three | `Previous` | previous song |
 | four | `Next` | next song |
-| five | `Shuffle` | shuffle the queue once |
+| five | `Shuffle` | shuffle, then jump to a new song |
 | none (fist, no hand) | nothing | nothing |
 | (no gesture yet) | `Pause` | toggle pause |
 

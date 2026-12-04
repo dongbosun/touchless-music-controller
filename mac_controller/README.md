@@ -18,9 +18,9 @@ MPD is the server and must be running. `test_player` is a client that sends it c
 | `n` | `Next` | next song |
 | `p` | `Previous` | previous song |
 | `t` | `Pause` | toggle pause/resume |
-| `s` | `Shuffle` | shuffle the current queue once |
-| `u` | `VolumeUp` | volume +5 (max 100) |
-| `d` | `VolumeDown` | volume -5 (min 0) |
+| `s` | `Shuffle` | shuffle the queue, then play the next song of the new order |
+| `u` | `VolumeUp` | volume +15 (max 100) |
+| `d` | `VolumeDown` | volume -15 (min 0) |
 
 The `Gesture` enum (`include/gesture.h`) is the interface to the future camera code: the
 recognizer will output a `Gesture`, and `Player::handle(Gesture)` does the rest.
@@ -86,7 +86,6 @@ macOS and `pi` elsewhere. Pair the Bluetooth speaker with `bluetoothctl` first.
 | Next/previous do nothing | Nothing queued: `scripts/mpd.sh start`. If MPD was stopped, the first next/previous/pause starts playback |
 | `Connection closed by the server` | Normal: MPD drops clients idle for 60 s. `Player` reconnects and retries automatically |
 | `exception: ... database: No such file` on first start | Normal. MPD creates its database on the first scan |
-| Shuffle seems to do nothing | It reorders the queue once; look at `mpc playlist`, not the current song |
 | `Address already in use` (Pi) | The system MPD is running: `sudo systemctl disable --now mpd` |
 | MPD dies shortly after `mpc play` | Run `mpd --no-daemon --verbose .mpd/mpd.conf` and read the last lines |
 
@@ -104,5 +103,5 @@ macOS and `pi` elsewhere. Pair the Bluetooth speaker with `bluetoothctl` first.
 
 On Ubuntu with a real MPD server and a silent audio output: the project's `music/` folder is the
 only library MPD sees (also when another MPD was already running), next, previous, shuffle,
-volume +/-5, clamping at 0 and 100, reconnect after an MPD restart, and the empty-folder and
+volume +/-15, clamping at 0 and 100, reconnect after an MPD restart, and the empty-folder and
 bad-template messages. Not yet run on macOS or a Raspberry Pi by me.

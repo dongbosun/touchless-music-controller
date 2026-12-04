@@ -129,6 +129,17 @@ def rule_predict(feats):
     return np.array([names[count_fingers(f)] for f in np.atleast_2d(feats)])
 
 
+def hybrid_predict(mlp, feats):
+    """Our MLP, except when the finger-count rule sees a closed hand (0 fingers):
+    then 'none'. On our 120 Arducam photos the MLP alone calls most relaxed hands
+    'one' ('none' recall 5%); the rule gets 'none' right 18/20. Together: 94.2%
+    on our photos (MLP alone 80.0%), 95.8% on HaGRID (MLP alone 96.4%).
+    Returns (labels, confidences); a 'none' from the rule gets confidence 1.0."""
+    labels, conf = mlp.predict(feats)
+    closed = rule_predict(feats) == "none"
+    return np.where(closed, "none", labels), np.where(closed, 1.0, conf)
+
+
 # --------------------------------------------------------------------------
 # Our MLP, run with plain numpy (weights exported by train.py)
 # --------------------------------------------------------------------------

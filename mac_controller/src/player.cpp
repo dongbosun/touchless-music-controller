@@ -81,9 +81,16 @@ bool Player::execute(Gesture g) {
         else                              ok = mpd_run_toggle_pause(conn_);
         break;
     }
-    case Gesture::Shuffle:
-        ok = mpd_run_shuffle(conn_);  // reorders the current queue once
+    case Gesture::Shuffle: {
+        // Shuffling only reorders the queue behind the current song, which you cannot
+        // hear. So shuffle, then jump to the next song of the new order.
+        mpd_status* st = mpd_run_status(conn_);
+        if (!st) { ok = false; break; }
+        const bool stopped = mpd_status_get_state(st) == MPD_STATE_STOP;
+        mpd_status_free(st);
+        ok = mpd_run_shuffle(conn_) && (stopped ? mpd_run_play(conn_) : mpd_run_next(conn_));
         break;
+    }
     case Gesture::VolumeUp:
     case Gesture::VolumeDown: {
         mpd_status* st = mpd_run_status(conn_);
