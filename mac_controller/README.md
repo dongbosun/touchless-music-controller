@@ -32,18 +32,16 @@ hears the same songs. `scripts/mpd.sh` writes a project-specific MPD config (`.m
 not committed) that points at it, so you never edit paths by hand.
 
 - Put `.mp3` files (or subfolders of them) into `music/`, then run `scripts/mpd.sh start` again.
-- Three generated test tones (`demo_*.wav`) are included so it works right after cloning. Delete
-  them once you add real songs.
+- Five short mp3s are included so it works right after cloning.
 - Only commit music you have the right to share (royalty-free or Creative Commons). Keep it to
-  about 5-10 songs. See `music/README.txt`.
+  about 5-10 songs.
 - Nothing else on your computer is visible to MPD.
 
 ## Mac setup (laptop speaker)
 
 ```
 brew install mpd mpc libmpdclient pkg-config
-scripts/mpd.sh start       # starts MPD with the project config and queues everything in music/
-mpc play
+scripts/mpd.sh start       # starts MPD, queues everything in music/, repeat on, starts playing
 mpc volume 40
 ```
 
@@ -58,9 +56,9 @@ g++ -std=c++17 -Iinclude src/player.cpp src/test_player.cpp \
 ```
 Or with CMake: `mkdir build && cd build && cmake .. && make`.
 
-With MPD running and a song playing:
+With MPD running (from this folder):
 ```
-./test_player
+./build/test_player        # or ./test_player if you built with g++
 ```
 Type `n`, `p`, `t`, `s`, `u`, `d` (then Enter), or `q` to quit and stop the MPD server.
 In another terminal, `mpc status` shows the track and volume, and `mpc playlist` shows the queue order.
@@ -85,7 +83,8 @@ macOS and `pi` elsewhere. Pair the Bluetooth speaker with `bluetoothctl` first.
 | `Could not reach MPD` / `Connection refused` | MPD is not running or not ready: `scripts/mpd.sh start` |
 | `Songs queued: 0` | `music/` has no audio files. Add some and run `start` again |
 | `MPD has no mixer` | The config needs `mixer_type "software"` (all templates have it) |
-| Next/previous do nothing | Nothing queued or playing: `mpc play` |
+| Next/previous do nothing | Nothing queued: `scripts/mpd.sh start`. If MPD was stopped, the first next/previous/pause starts playback |
+| `Connection closed by the server` | Normal: MPD drops clients idle for 60 s. `Player` reconnects and retries automatically |
 | `exception: ... database: No such file` on first start | Normal. MPD creates its database on the first scan |
 | Shuffle seems to do nothing | It reorders the queue once; look at `mpc playlist`, not the current song |
 | `Address already in use` (Pi) | The system MPD is running: `sudo systemctl disable --now mpd` |
@@ -95,7 +94,11 @@ macOS and `pi` elsewhere. Pair the Bluetooth speaker with `bluetoothctl` first.
 
 - `Player` knows nothing about cameras or debouncing. Hold-time and cooldown belong in the
   gesture code, not here.
-- If MPD restarts, `Player` reconnects and retries the command once.
+- If MPD restarts or drops an idle connection (after 60 s), `Player` reconnects and retries
+  the command once. On macOS the socket is set to `SO_NOSIGPIPE`, so a closed connection
+  cannot kill the program before it reconnects.
+- If MPD is stopped (the queue ran out), next/previous/pause start playback instead of failing.
+  `scripts/mpd.sh start` turns repeat on, so the queue normally never runs out.
 
 ## Tested
 

@@ -2,7 +2,8 @@
 # Usage: scripts/mpd.sh start | stop | status
 #
 # start: builds .mpd/mpd.conf for THIS project, (re)starts MPD with it, scans music/,
-#        and queues every song in music/. MPD only sees the files in this project's music/ folder.
+#        queues every song in music/, turns repeat on and starts playing.
+#        MPD only sees the files in this project's music/ folder.
 #        Any MPD you already started as the same user is restarted with the project config.
 #
 # Audio output template (config/mpd.<name>.conf), chosen by OS unless you set MPD_TEMPLATE:
@@ -60,13 +61,15 @@ start)
     mpc update --wait >/dev/null
     mpc clear >/dev/null
     mpc add / >/dev/null 2>&1 || true
+    mpc repeat on >/dev/null   # loop the queue, so playback never runs out and stops
     N=$(mpc playlist | wc -l | tr -d ' ')
     echo "MPD is running (audio template: $TEMPLATE). Music folder: $ROOT/music"
     echo "Songs queued: $N"
     if [ "$N" -eq 0 ]; then
         echo "No songs found. Add audio files (mp3, wav, ...) to music/ and run this again."
     else
-        echo "Next: mpc play"
+        mpc play >/dev/null
+        echo "Playing (repeat on). Check with: mpc status"
     fi
     ;;
 stop)

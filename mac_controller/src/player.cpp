@@ -1,6 +1,7 @@
 #include "player.h"
 
 #include <mpd/client.h>
+#include <sys/socket.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -27,6 +28,13 @@ bool Player::ensureConnection() {
         conn_ = nullptr;
         return false;
     }
+#ifdef SO_NOSIGPIPE
+    // macOS: writing to a connection MPD already closed (it drops clients idle for 60 s)
+    // raises SIGPIPE, which kills the program before the reconnect below can run.
+    // Linux needs nothing here: libmpdclient already sends with MSG_NOSIGNAL.
+    int one = 1;
+    setsockopt(mpd_connection_get_fd(conn_), SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one);
+#endif
     return true;
 }
 
@@ -40,7 +48,12 @@ bool Player::handle(Gesture g) {
 }
 
 bool Player::stopServer() {
-    int result = std::system("./scripts/mpd.sh stop");
+#ifndef MC_ROOT
+#define MC_ROOT "."  // built without CMake: run from the project folder
+#endif
+    // Absolute path (set by CMake), so this also works when run from build/.
+    const std::string cmd = std::string("\"") + MC_ROOT + "/scripts/mpd.sh\" stop";
+    int result = std::system(cmd.c_str());
     if (result != 0) {
         std::fprintf(stderr, "Could not stop MPD server\n");
         return false;
@@ -54,14 +67,20 @@ bool Player::execute(Gesture g) {
     bool ok = true;
     switch (g) {
     case Gesture::Next:
-        ok = mpd_run_next(conn_);
-        break;
     case Gesture::Previous:
-        ok = mpd_run_previous(conn_);
+    case Gesture::Pause: {
+        // When MPD is stopped (e.g. the queue ran out), it refuses next/previous with
+        // "Not playing" and pause does nothing. Then any of these just starts playback.
+        mpd_status* st = mpd_run_status(conn_);
+        if (!st) { ok = false; break; }
+        const bool stopped = mpd_status_get_state(st) == MPD_STATE_STOP;
+        mpd_status_free(st);
+        if (stopped)                      ok = mpd_run_play(conn_);
+        else if (g == Gesture::Next)      ok = mpd_run_next(conn_);
+        else if (g == Gesture::Previous)  ok = mpd_run_previous(conn_);
+        else                              ok = mpd_run_toggle_pause(conn_);
         break;
-    case Gesture::Pause:
-        ok = mpd_run_toggle_pause(conn_);
-        break;
+    }
     case Gesture::Shuffle:
         ok = mpd_run_shuffle(conn_);  // reorders the current queue once
         break;

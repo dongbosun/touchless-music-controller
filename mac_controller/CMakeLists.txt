@@ -16,6 +16,7 @@ add_library(player STATIC src/player.cpp)
 target_include_directories(player PUBLIC include ${MPDCLIENT_INCLUDE_DIRS})
 target_link_directories(player PUBLIC ${MPDCLIENT_LIBRARY_DIRS})
 target_link_libraries(player PUBLIC ${MPDCLIENT_LIBRARIES})
+target_compile_definitions(player PRIVATE MC_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
 
 # Keyboard test: n/p/t/s/u/d keys -> MPD
 add_executable(test_player src/test_player.cpp)
