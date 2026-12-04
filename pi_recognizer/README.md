@@ -1,4 +1,4 @@
-# Touchless Music Controller: gesture recognition (midterm)
+# Touchless Music Controller: gesture recognition (Raspberry Pi side)
 
 Camera frame -> **MediaPipe Hand Landmarker** (pretrained, frozen) -> 21 hand keypoints
 -> normalized 63-d feature -> **our own MLP classifier** (trained on HaGRID).
@@ -39,17 +39,18 @@ Quick sanity check with the Mac webcam: `python live_demo.py --backend opencv`.
 
 ## 2. Copy to the Pi
 
-The Pi only needs the code and two model files (no training data):
+Clone this repository on the Pi; it has the code and our trained `models/gesture_mlp.npz`
+(no training data). Then download the MediaPipe model with `bash setup_models.sh`:
 
 ```bash
-rsync -av --exclude data --exclude .venv ./ pi@<PI_IP>:~/gesture/
+git clone <repo URL> && cd <repo>/pi_recognizer && bash setup_models.sh
 ```
 
 ## 3. On the Pi (64-bit Raspberry Pi OS)
 
 ```bash
 sudo apt install -y python3-picamera2
-cd ~/gesture
+cd <repo>/pi_recognizer
 python3 -m venv --system-site-packages .venv && source .venv/bin/activate
 pip install -r requirements-pi.txt
 
@@ -73,7 +74,8 @@ median MediaPipe and MLP time per frame on the Pi).
 If `pip install mediapipe` fails on the Pi, take the photos on the Pi, copy
 `data/arducam_test/` to the Mac, and run `eval_testset.py` there.
 
-## Next step (after midterm)
+## Sending gestures to the MacBook (final)
 
-Send each confirmed gesture from the Pi to the MacBook over the network and map it to
-MPD commands (volume up/down, previous/next, shuffle).
+`python live_demo.py --mac <MAC_IP>` sends each confirmed gesture to `gesture_server` in
+`../mac_controller/`. The protocol and the gesture-to-action mapping are in the top-level
+README and in `mac_link.py`.

@@ -20,3 +20,7 @@ target_link_libraries(player PUBLIC ${MPDCLIENT_LIBRARIES})
 # Keyboard test: n/p/t/s/u/d keys -> MPD
 add_executable(test_player src/test_player.cpp)
 target_link_libraries(test_player player)
+
+# Network version of test_player: gesture names from the Raspberry Pi -> MPD
+add_executable(gesture_server src/gesture_server.cpp)
+target_link_libraries(gesture_server player)
