@@ -185,7 +185,7 @@ The hotspot can give a device a different IP next time: always check before a se
 # Homebrew, if `brew` is missing (then run the "Next steps" lines it prints)
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-brew install mpd mpc libmpdclient pkg-config cmake
+brew install mpd mpc libmpdclient pkg-config cmake   # tested: MPD 0.25.1, libmpdclient 2.27
 git clone https://github.com/dongbosun/touchless-music-controller.git
 cd touchless-music-controller/mac_controller
 mkdir -p build && cd build && cmake .. && make && cd ..
@@ -271,7 +271,9 @@ Training details: 7,505 hands from 3,254 people; split by person into 6,023 trai
 (2,603 people) and 1,482 test hands (651 other people); training set doubled with mirrored
 hands (12,046 rows); MLP 63 > 128 > 64 > 6 with ReLU, Adam (learning rate 0.001, batch 200),
 L2 penalty 0.001, early stopping on 10% of the training rows with patience 10 (about 30
-epochs); training takes 0.5 s. After retraining, commit the new `models/gesture_mlp.npz` and
+epochs); training takes 0.5 s. The deployed model was trained with Python 3.11 (library
+versions not recorded); a re-run with scikit-learn 1.9.1, numpy 2.5.3 and pandas 3.0.5 on the
+same split gives 96.3% (deployed: 96.4%). After retraining, commit the new `models/gesture_mlp.npz` and
 `git pull` on the Pi.
 
 ## 8. Results
@@ -306,6 +308,7 @@ training rows), random forest 95.2% (100k tree nodes). Details and figures: `res
 | Mac: `MPD error: Connection closed by the server` / `Broken pipe`, then `ok` | Normal: MPD drops connections idle for 60 s and `Player` reconnects. |
 | Mac: `Not playing` | Started without `scripts/mpd.sh start` (which turns repeat on). Run it again. |
 | `Could not reach MPD` | MPD is not running: `scripts/mpd.sh start`. |
+| Mac: `bind/listen: Address already in use` | An older `gesture_server` is still running: close its window or run `pkill -f gesture_server`, then start it again. |
 | Pi: camera error or no frames | A previous run still holds the camera: `pkill -f live_demo.py; pkill -f cam_stream.py`. |
 | Pi: `Illegal instruction` when importing mediapipe | Wrong MediaPipe version: use the `.venv` built from `requirements-pi-lock.txt` (mediapipe 0.10.18, Python 3.12). |
 | Pi: `Error in cpuinfo`, `W0000 ... feedback manager` lines | Harmless MediaPipe start-up messages. |
